@@ -2,6 +2,17 @@ import { Logger } from "./logger.mjs";
 import { I18nConfig } from "./types.mjs";
 
 /**
+ * i18nconfig.json 누락/오류 시 라이브러리가 던지는 에러.
+ * CLI는 이 에러를 잡아서 안내 메시지를 보여주고 종료한다.
+ */
+export class I18nConfigError extends Error {
+  constructor(message = "Invalid or missing i18nconfig.json") {
+    super(message);
+    this.name = "I18nConfigError";
+  }
+}
+
+/**
  * 테스트 환경인지 확인
  */
 export const isTestEnvironment = (): boolean => {

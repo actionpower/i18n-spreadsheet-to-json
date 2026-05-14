@@ -15,11 +15,13 @@ import { CONSTANTS, ERROR_MESSAGES } from "./constants.mjs";
 import {
   isTestEnvironment,
   getTestConfig,
-  handleConfigError,
+  I18nConfigError,
   numberToAlphabet,
   createApiError,
 } from "./utils.mjs";
 import { Logger } from "./logger.mjs";
+
+export { I18nConfigError, handleConfigError } from "./utils.mjs";
 
 export class I18nSpreadsheetConverter {
   private GOOGLE_API_KEY: string;
@@ -58,8 +60,7 @@ export class I18nSpreadsheetConverter {
         return getTestConfig();
       }
 
-      handleConfigError();
-      process.exit(1);
+      throw new I18nConfigError();
     }
   }
 
@@ -199,49 +200,41 @@ export class I18nSpreadsheetConverter {
   }
 
   public async generateI18nFiles(fileName?: string): Promise<void> {
-    try {
-      const { sheets } = await this.fetchSpreadsheetMetadata();
-      const allSheetTitles = sheets.map(({ properties }) => properties.title);
-      const selectedSheetTitles = this.getSelectedSheetTitles(
-        fileName,
-        allSheetTitles
-      );
+    const { sheets } = await this.fetchSpreadsheetMetadata();
+    const allSheetTitles = sheets.map(({ properties }) => properties.title);
+    const selectedSheetTitles = this.getSelectedSheetTitles(
+      fileName,
+      allSheetTitles
+    );
 
-      if (selectedSheetTitles.length === 0) {
-        Logger.info("No sheets to process.");
-        return;
-      }
-
-      const rangesParams = this.buildRangesParams(selectedSheetTitles);
-      const { valueRanges } = await this.fetchSheetData(rangesParams);
-
-      const processPromises = valueRanges.map(
-        async (sheetValue: SheetValue, index: number) => {
-          if (!sheetValue.values || sheetValue.values.length === 0) {
-            Logger.info(`Sheet "${selectedSheetTitles[index]}" has no data.`);
-            return;
-          }
-          await this.processSheetData(
-            selectedSheetTitles[index],
-            sheetValue.values
-          );
-        }
-      );
-
-      await Promise.all(processPromises);
-
-      Logger.success(
-        `Updated ${
-          selectedSheetTitles.length
-        } sheets: ${selectedSheetTitles.join(", ")}`
-      );
-    } catch (error) {
-      console.error(
-        "Error generating i18n files:",
-        error instanceof Error ? error.message : error
-      );
-      process.exit(1);
+    if (selectedSheetTitles.length === 0) {
+      Logger.info("No sheets to process.");
+      return;
     }
+
+    const rangesParams = this.buildRangesParams(selectedSheetTitles);
+    const { valueRanges } = await this.fetchSheetData(rangesParams);
+
+    const processPromises = valueRanges.map(
+      async (sheetValue: SheetValue, index: number) => {
+        if (!sheetValue.values || sheetValue.values.length === 0) {
+          Logger.info(`Sheet "${selectedSheetTitles[index]}" has no data.`);
+          return;
+        }
+        await this.processSheetData(
+          selectedSheetTitles[index],
+          sheetValue.values
+        );
+      }
+    );
+
+    await Promise.all(processPromises);
+
+    Logger.success(
+      `Updated ${
+        selectedSheetTitles.length
+      } sheets: ${selectedSheetTitles.join(", ")}`
+    );
   }
 }
 
