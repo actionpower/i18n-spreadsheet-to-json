@@ -59,6 +59,20 @@ export const numberToAlphabet = (number: number): string => {
 };
 
 /**
+ * 시트 이름을 Sheets A1 표기로 안전하게 감싼다.
+ * 영문/숫자/언더스코어만 있으면 그대로, 그 외(공백, &, 한글 등)는 작은따옴표로 감싸고
+ * 이름 안의 작은따옴표는 두 개로 escape한다 (Sheets 문법).
+ * - "Hello"        → "Hello"
+ * - "My Sheet"     → "'My Sheet'"
+ * - "John's Sheet" → "'John''s Sheet'"
+ * - "한국어"        → "'한국어'"
+ */
+export const quoteSheetName = (name: string): string => {
+  if (/^[A-Za-z0-9_]+$/.test(name)) return name;
+  return `'${name.replace(/'/g, "''")}'`;
+};
+
+/**
  * API 에러 생성 헬퍼 함수
  */
 export const createApiError = (prefix: string, error: unknown): Error => {

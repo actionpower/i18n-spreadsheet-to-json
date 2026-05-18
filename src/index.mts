@@ -17,6 +17,7 @@ import {
   getTestConfig,
   I18nConfigError,
   numberToAlphabet,
+  quoteSheetName,
   createApiError,
 } from "./utils.mjs";
 import { Logger } from "./logger.mjs";
@@ -193,8 +194,9 @@ export class I18nSpreadsheetConverter {
     return sheetTitles
       .map((sheetTitle: string) => {
         const lastColumn = numberToAlphabet(this.languages.length + 1);
+        const a1 = `${quoteSheetName(sheetTitle)}!A2:${lastColumn}`;
 
-        return `ranges=${sheetTitle}!A2:${lastColumn}`;
+        return `ranges=${encodeURIComponent(a1)}`;
       })
       .join("&");
   }
