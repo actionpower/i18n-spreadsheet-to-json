@@ -35,14 +35,14 @@ Key conventions baked into `formatRawDataToObject`:
 - Rows where the key starts with `//` are treated as comments and skipped; cells with value `_N/A` (`CONSTANTS.NON_VALUE`) are also skipped — both via `shouldSkipKey`.
 - A locale's value comes from column index `languages.indexOf(locale) + 1`; missing cells become `""`.
 
-Config loading (`parseConfig`): reads `i18nconfig.json` from the **current working directory** of the consumer. If the file is missing, `isTestEnvironment()` (true when `NODE_ENV=test` or `CI=true`) returns a stub config so tests can run without it; otherwise `handleConfigError()` logs guidance and exits with code 1.
+Config loading (`parseConfig`): reads `i18nconfig.json` from the **current working directory** of the consumer. On any failure (missing file, JSON parse error, missing required fields) it throws `I18nConfigError` with the original error attached as `cause`. The CLI catches this and calls `handleConfigError()` for user-facing guidance. Tests bypass `parseConfig` entirely by passing a `config` argument to the constructor (or to `createI18n(fileName?, config?)`).
 
 ## Source layout
 
 - `src/index.mts` — `I18nSpreadsheetConverter` class + `createI18n` factory.
 - `src/constants.mts` — `CONSTANTS` (column index, defaults, base URL) and ANSI-colored `ERROR_MESSAGES`.
 - `src/types.mts` — `I18nConfig`, `LocaleData`, and the subset of Sheets API response shapes the code actually uses.
-- `src/utils.mts` — config error handling, test-env detection, `numberToAlphabet` (1→A, 26→Z, 27→AA, … Sheets bijective base-26 column notation), `createApiError`.
+- `src/utils.mts` — `I18nConfigError` (with `cause`), `handleConfigError`, `numberToAlphabet` (1→A, 26→Z, 27→AA, … Sheets bijective base-26 column notation), `quoteSheetName`, `createApiError`.
 - `src/logger.mts` — thin `console.log/error` wrapper with emoji/color prefixes.
 - `bin/cli.js` — executable shim that imports `createI18n` from `dist/`.
 

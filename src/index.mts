@@ -13,8 +13,6 @@ import {
 } from "./types.mjs";
 import { CONSTANTS, ERROR_MESSAGES } from "./constants.mjs";
 import {
-  isTestEnvironment,
-  getTestConfig,
   I18nConfigError,
   numberToAlphabet,
   quoteSheetName,
@@ -49,19 +47,9 @@ export class I18nSpreadsheetConverter {
         throw new Error("Missing required configuration");
       }
 
-      return {
-        GOOGLE_API_KEY: config.GOOGLE_API_KEY,
-        GOOGLE_SHEET_ID: config.GOOGLE_SHEET_ID,
-        targetDir: config.targetDir || CONSTANTS.DEFAULT_TARGET_DIR,
-        languages: config.languages || CONSTANTS.DEFAULT_LANGUAGES,
-        customIncludedSheets: config.customIncludedSheets,
-      };
+      return config as I18nConfig;
     } catch (error) {
-      if (isTestEnvironment()) {
-        return getTestConfig();
-      }
-
-      throw new I18nConfigError();
+      throw new I18nConfigError(undefined, { cause: error });
     }
   }
 
@@ -245,7 +233,10 @@ export class I18nSpreadsheetConverter {
   }
 }
 
-export const createI18n = async (fileName?: string): Promise<void> => {
-  const converter = new I18nSpreadsheetConverter();
+export const createI18n = async (
+  fileName?: string,
+  config?: I18nConfig
+): Promise<void> => {
+  const converter = new I18nSpreadsheetConverter(config);
   await converter.generateI18nFiles(fileName);
 };

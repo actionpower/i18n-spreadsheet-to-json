@@ -1,7 +1,7 @@
 export interface I18nConfig {
   GOOGLE_API_KEY: string;
   GOOGLE_SHEET_ID: string;
-  targetDir: string;
+  targetDir?: string;
   languages?: string[];
   customIncludedSheets?: string[];
 }
