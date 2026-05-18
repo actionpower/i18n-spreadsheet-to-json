@@ -17,7 +17,6 @@ const config: Config = {
   testPathIgnorePatterns: ["/node_modules/", "/dist/"],
   moduleDirectories: ["node_modules", "<rootDir>/"],
   moduleNameMapper: {
-    "^axios/$": "axios/dist/node/axios.cjs",
     "^lodash-es/(.*)$": "lodash/$1",
     "^@/(.*)$": "<rootDir>/src/$1",
     "^(\\.{1,2}/.*)\\.m?js$": "$1",

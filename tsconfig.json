@@ -10,7 +10,7 @@
     "rootDir": "./src",
     "strict": true,
     "esModuleInterop": true,
-    "types": ["node", "jest", "@types/lodash.merge", "@types/lodash.setwith"],
+    "types": ["node", "jest"],
     "resolveJsonModule": true,
     "jsx": "react",
     "allowJs": true,
