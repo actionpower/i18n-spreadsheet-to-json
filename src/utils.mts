@@ -1,35 +1,18 @@
 import { Logger } from "./logger.mjs";
-import { I18nConfig } from "./types.mjs";
 
 /**
  * i18nconfig.json 누락/오류 시 라이브러리가 던지는 에러.
- * CLI는 이 에러를 잡아서 안내 메시지를 보여주고 종료한다.
+ * `cause`에 원본 에러(파일 누락 / JSON 파싱 실패 / 필수 필드 누락 등)가 보존된다.
  */
 export class I18nConfigError extends Error {
-  constructor(message = "Invalid or missing i18nconfig.json") {
-    super(message);
+  constructor(
+    message = "Invalid or missing i18nconfig.json",
+    options?: ErrorOptions
+  ) {
+    super(message, options);
     this.name = "I18nConfigError";
   }
 }
-
-/**
- * 테스트 환경인지 확인
- */
-export const isTestEnvironment = (): boolean => {
-  return process.env.NODE_ENV === "test" || process.env.CI === "true";
-};
-
-/**
- * 테스트 설정 반환
- */
-export const getTestConfig = (): I18nConfig => {
-  return {
-    GOOGLE_API_KEY: "test-api-key",
-    GOOGLE_SHEET_ID: "test-sheet-id",
-    targetDir: "./locales",
-    languages: ["ko", "en"],
-  };
-};
 
 /**
  * 설정 에러 처리
