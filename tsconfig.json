@@ -7,13 +7,10 @@
     "lib": ["es2020"],
     "declaration": true,
     "outDir": "dist",
+    "rootDir": "./src",
     "strict": true,
     "esModuleInterop": true,
     "types": ["node", "jest", "@types/lodash.merge", "@types/lodash.setwith"],
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["src/*"]
-    },
     "resolveJsonModule": true,
     "jsx": "react",
     "allowJs": true,
