@@ -154,7 +154,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
       expect(Logger.info).toHaveBeenCalledTimes(2);
     });
 
-    test("should handle API errors properly", async () => {
+    test("should propagate API errors to the caller", async () => {
       const errorResponse = {
         ok: false,
         json: () => Promise.resolve({ error: { message: "API Error" } }),
@@ -170,20 +170,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
         configWithcustomIncludedSheets
       );
 
-      const consoleErrorSpy = jest
-        .spyOn(console, "error")
-        .mockImplementation(() => {});
-      const processExitSpy = jest
-        .spyOn(process, "exit")
-        .mockImplementation((() => {}) as any);
-
-      await converter.generateI18nFiles();
-
-      expect(consoleErrorSpy).toHaveBeenCalled();
-      expect(processExitSpy).toHaveBeenCalledWith(1);
-
-      consoleErrorSpy.mockRestore();
-      processExitSpy.mockRestore();
+      await expect(converter.generateI18nFiles()).rejects.toThrow("API Error");
     });
 
     test("should handle keys with NON_VALUE constant", async () => {
@@ -250,7 +237,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
       expect(converter["GOOGLE_SHEET_ID"]).toBe(mockConfig.GOOGLE_SHEET_ID);
     });
 
-    test("should handle network failures gracefully", async () => {
+    test("should propagate network failures to the caller", async () => {
       global.fetch = jest.fn().mockImplementation(() => {
         throw new Error("Network failure");
       });
@@ -263,20 +250,9 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
         configWithcustomIncludedSheets
       );
 
-      const consoleErrorSpy = jest
-        .spyOn(console, "error")
-        .mockImplementation(() => {});
-      const processExitSpy = jest
-        .spyOn(process, "exit")
-        .mockImplementation((() => {}) as any);
-
-      await converter.generateI18nFiles();
-
-      expect(consoleErrorSpy).toHaveBeenCalled();
-      expect(processExitSpy).toHaveBeenCalledWith(1);
-
-      consoleErrorSpy.mockRestore();
-      processExitSpy.mockRestore();
+      await expect(converter.generateI18nFiles()).rejects.toThrow(
+        "Network failure"
+      );
     });
   });
 });

@@ -1,4 +1,5 @@
 import { I18nConfig, LocaleData } from "./types.mjs";
+export { I18nConfigError, handleConfigError } from "./utils.mjs";
 export declare class I18nSpreadsheetConverter {
     private GOOGLE_API_KEY;
     private GOOGLE_SHEET_ID;
