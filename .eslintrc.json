@@ -1,17 +1,16 @@
 {
   "root": true,
-  "env": { "jest": true, "node": true, "es6": true },
+  "env": { "node": true, "es6": true },
   "parser": "@typescript-eslint/parser",
   "parserOptions": {
     "ecmaVersion": 2020,
     "sourceType": "module",
-    "project": ["./tsconfig.json", "./tsconfig.test.json"]
+    "project": ["./tsconfig.json"]
   },
-  "plugins": ["@typescript-eslint", "jest"],
+  "plugins": ["@typescript-eslint"],
   "extends": [
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
-    "plugin:jest/recommended",
     "prettier"
   ],
   "rules": {
@@ -31,6 +30,7 @@
       "rules": { "@typescript-eslint/no-var-requires": "off" },
       "parserOptions": { "project": null }
     },
-    { "files": ["*.js", "bin/*.js"], "parserOptions": { "project": null } }
+    { "files": ["*.js", "bin/*.js"], "parserOptions": { "project": null } },
+    { "files": ["**/*.test.ts"], "parserOptions": { "project": null } }
   ]
 }
