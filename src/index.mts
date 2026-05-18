@@ -178,6 +178,11 @@ export class I18nSpreadsheetConverter {
     }
 
     if (fileName) {
+      if (allSheetTitles && !allSheetTitles.includes(fileName)) {
+        throw new Error(
+          `Sheet "${fileName}" not found. Available sheets: ${allSheetTitles.join(", ")}`
+        );
+      }
       return [fileName];
     }
 

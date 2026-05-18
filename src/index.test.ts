@@ -237,6 +237,21 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
       expect(converter["GOOGLE_SHEET_ID"]).toBe(mockConfig.GOOGLE_SHEET_ID);
     });
 
+    test("should throw a friendly error when fileName is not in the spreadsheet", async () => {
+      global.fetch = jest.fn().mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(mockSpreadsheetMetadata),
+      });
+
+      const converter = new i18nFromSpreedSheet.I18nSpreadsheetConverter(
+        mockConfig
+      );
+
+      await expect(converter.generateI18nFiles("NoSuchSheet")).rejects.toThrow(
+        'Sheet "NoSuchSheet" not found. Available sheets: Sheet1, Sheet2, Sheet3'
+      );
+    });
+
     test("should propagate network failures to the caller", async () => {
       global.fetch = jest.fn().mockImplementation(() => {
         throw new Error("Network failure");
