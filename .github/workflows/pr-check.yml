@@ -10,8 +10,36 @@ jobs:
     name: Validate with Node.js
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.x, 24.x]
 
     uses: ./.github/workflows/common.yml
     with:
       node-version: ${{ matrix.node-version }}
+
+  node-18-smoke:
+    name: Smoke test dist on Node 18 (engines floor)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22 for build
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Build dist
+        run: yarn build
+
+      - name: Switch to Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.x
+
+      - name: Load built dist on Node 18
+        run: |
+          node -e "import('./dist/index.mjs').then(m => { if (!m.createI18n) { console.error('createI18n missing from dist'); process.exit(1); } console.log('OK on ' + process.version + '. Exports:', Object.keys(m).join(', ')); })"
