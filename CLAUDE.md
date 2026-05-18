@@ -42,7 +42,7 @@ Config loading (`parseConfig`): reads `i18nconfig.json` from the **current worki
 - `src/index.mts` — `I18nSpreadsheetConverter` class + `createI18n` factory.
 - `src/constants.mts` — `CONSTANTS` (column index, defaults, base URL) and ANSI-colored `ERROR_MESSAGES`.
 - `src/types.mts` — `I18nConfig`, `LocaleData`, and the subset of Sheets API response shapes the code actually uses.
-- `src/utils.mts` — config error handling, test-env detection, `numberToAlphabet` (1→A, 2→B, …; only valid for `languages.length + 1 <= 26`), `createApiError`.
+- `src/utils.mts` — config error handling, test-env detection, `numberToAlphabet` (1→A, 26→Z, 27→AA, … Sheets bijective base-26 column notation), `createApiError`.
 - `src/logger.mts` — thin `console.log/error` wrapper with emoji/color prefixes.
 - `bin/cli.js` — executable shim that imports `createI18n` from `dist/`.
 

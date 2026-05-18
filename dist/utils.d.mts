@@ -19,7 +19,9 @@ export declare const getTestConfig: () => I18nConfig;
  */
 export declare const handleConfigError: () => void;
 /**
- * 숫자를 알파벳으로 변환 (스프레드시트 열 표기용)
+ * 1-indexed 컬럼 번호를 Google Sheets A1 표기 알파벳으로 변환.
+ * 1→A, 26→Z, 27→AA, 28→AB, 702→ZZ, 703→AAA.
+ * Sheets 표기는 0이 없는 bijective base-26이라 매 자리에서 -1 한다.
  */
 export declare const numberToAlphabet: (number: number) => string;
 /**
