@@ -3,7 +3,6 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "allowSyntheticDefaultImports": true,
     "lib": ["es2022"],
     "declaration": true,
     "outDir": "dist",
