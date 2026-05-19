@@ -11,10 +11,7 @@
     "strict": true,
     "esModuleInterop": true,
     "types": ["node"],
-    "resolveJsonModule": true,
-    "jsx": "react",
-    "allowJs": true,
-    "checkJs": false
+    "resolveJsonModule": true
   },
   "include": ["src/**/*.mts", "src/**/*.ts"],
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.mts"]
