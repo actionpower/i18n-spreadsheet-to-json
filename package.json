@@ -25,7 +25,7 @@
   "author": "Action Power",
   "devDependencies": {
     "@types/lodash-es": "^4.17.12",
-    "@types/node": "^20.10.4",
+    "@types/node": "^24.0.0",
     "@typescript-eslint/eslint-plugin": "^8.26.0",
     "@typescript-eslint/parser": "^8.26.0",
     "eslint": "^8.52.0",
