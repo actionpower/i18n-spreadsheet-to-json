@@ -4,6 +4,9 @@
 
 # 🌐 i18n-spreadsheet-to-json
 
+[![npm version](https://img.shields.io/npm/v/@actionpower/i18n-spreadsheet-to-json.svg)](https://www.npmjs.com/package/@actionpower/i18n-spreadsheet-to-json)
+[![npm downloads](https://img.shields.io/npm/dm/@actionpower/i18n-spreadsheet-to-json.svg)](https://www.npmjs.com/package/@actionpower/i18n-spreadsheet-to-json)
+
 Provides functionality to parse Google Sheets data and generate and synchronize JSON files. Helps with internationalization (i18n) for applications supporting multiple languages.
 
 Google Sheets 데이터를 파싱하여 JSON 파일을 생성 및 동기화하는 기능을 제공합니다.

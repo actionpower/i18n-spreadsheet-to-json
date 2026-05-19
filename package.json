@@ -22,6 +22,7 @@
     "type": "git",
     "url": "https://github.com/actionpower/i18n-spreadsheet-to-json.git"
   },
+  "homepage": "https://www.npmjs.com/package/@actionpower/i18n-spreadsheet-to-json",
   "author": "Action Power",
   "devDependencies": {
     "@types/lodash-es": "^4.17.12",
