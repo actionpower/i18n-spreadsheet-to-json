@@ -1,18 +1,22 @@
+import { describe, test, expect, afterEach, vi } from "vitest";
+
 import fs from "fs";
 import { Logger } from "./logger.mjs";
 import { CONSTANTS } from "./constants.mjs";
 import * as i18nFromSpreedSheet from "../src/index.mjs";
 
-jest.mock("fs");
-jest.mock("prettier", () => ({
-  format: jest.fn().mockImplementation((data) => Promise.resolve(data)),
+vi.mock("fs");
+vi.mock("prettier", () => ({
+  default: {
+    format: vi.fn().mockImplementation((data) => Promise.resolve(data)),
+  },
 }));
-jest.mock("../src/logger.mjs", () => ({
+vi.mock("../src/logger.mjs", () => ({
   Logger: {
-    info: jest.fn(),
-    success: jest.fn(),
-    folderCreated: jest.fn(),
-    error: jest.fn(),
+    info: vi.fn(),
+    success: vi.fn(),
+    folderCreated: vi.fn(),
+    error: vi.fn(),
   },
 }));
 
@@ -59,11 +63,11 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
   };
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   function setupFetchMock() {
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValueOnce({
         ok: true,
@@ -92,12 +96,12 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
 
       expect(fs.writeFileSync).toHaveBeenCalledTimes(4);
 
-      const writeFileCalls = (fs.writeFileSync as jest.Mock).mock.calls;
+      const writeFileCalls = vi.mocked(fs.writeFileSync).mock.calls;
       const sheet1Files = writeFileCalls.filter((call) =>
-        call[0].includes("Sheet1")
+        String(call[0]).includes("Sheet1")
       );
       const sheet3Files = writeFileCalls.filter((call) =>
-        call[0].includes("Sheet3")
+        String(call[0]).includes("Sheet3")
       );
 
       expect(sheet1Files.length).toBe(2);
@@ -109,7 +113,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
 
     test("should create target directories if they do not exist", async () => {
       setupFetchMock();
-      jest.spyOn(fs, "existsSync").mockReturnValue(false);
+      vi.spyOn(fs, "existsSync").mockReturnValue(false);
 
       const configWithcustomIncludedSheets = {
         ...mockConfig,
@@ -129,7 +133,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
         valueRanges: [{ values: [] }, { values: [] }],
       };
 
-      global.fetch = jest
+      global.fetch = vi
         .fn()
         .mockResolvedValueOnce({
           ok: true,
@@ -160,7 +164,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
         json: () => Promise.resolve({ error: { message: "API Error" } }),
       };
 
-      global.fetch = jest.fn().mockResolvedValueOnce(errorResponse);
+      global.fetch = vi.fn().mockResolvedValueOnce(errorResponse);
 
       const configWithcustomIncludedSheets = {
         ...mockConfig,
@@ -186,7 +190,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
         ],
       };
 
-      global.fetch = jest
+      global.fetch = vi
         .fn()
         .mockResolvedValueOnce({
           ok: true,
@@ -209,7 +213,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
 
       expect(fs.writeFileSync).toHaveBeenCalledTimes(4);
 
-      const allWriteCalls = (fs.writeFileSync as jest.Mock).mock.calls;
+      const allWriteCalls = vi.mocked(fs.writeFileSync).mock.calls;
       const skipMeKeyFound = allWriteCalls.some((call) => {
         const fileContent = call[1];
         return (
@@ -223,7 +227,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
     test("should handle config loading from file when no config is provided", async () => {
       setupFetchMock();
 
-      jest.spyOn(fs, "readFileSync").mockReturnValueOnce(
+      vi.spyOn(fs, "readFileSync").mockReturnValueOnce(
         JSON.stringify({
           ...mockConfig,
           customIncludedSheets: ["Sheet1", "Sheet3"],
@@ -238,7 +242,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
     });
 
     test("should throw a friendly error when fileName is not in the spreadsheet", async () => {
-      global.fetch = jest.fn().mockResolvedValueOnce({
+      global.fetch = vi.fn().mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockSpreadsheetMetadata),
       });
@@ -253,7 +257,7 @@ describe("i18nFromSpreedSheet.I18nSpreadsheetConverter", () => {
     });
 
     test("should propagate network failures to the caller", async () => {
-      global.fetch = jest.fn().mockImplementation(() => {
+      global.fetch = vi.fn().mockImplementation(() => {
         throw new Error("Network failure");
       });
 
