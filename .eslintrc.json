@@ -26,11 +26,12 @@
   "ignorePatterns": ["dist", "node_modules", "coverage"],
   "overrides": [
     {
-      "files": ["*.config.ts", "*.config.js"],
-      "rules": { "@typescript-eslint/no-var-requires": "off" },
+      "files": ["*.config.ts", "*.config.js", "*.js", "bin/*.js", "**/*.test.ts"],
       "parserOptions": { "project": null }
     },
-    { "files": ["*.js", "bin/*.js"], "parserOptions": { "project": null } },
-    { "files": ["**/*.test.ts"], "parserOptions": { "project": null } }
+    {
+      "files": ["*.config.ts", "*.config.js"],
+      "rules": { "@typescript-eslint/no-var-requires": "off" }
+    }
   ]
 }
