@@ -12,6 +12,19 @@ Provides functionality to parse Google Sheets data and generate and synchronize 
 Google Sheets 데이터를 파싱하여 JSON 파일을 생성 및 동기화하는 기능을 제공합니다.
 여러 언어를 지원하는 애플리케이션을 위한 국제화(i18n)를 도와줍니다.
 
+## Features
+
+- Per-language JSON output, one file per locale, nested via dot-notation keys (e.g. `auth.login.title`).
+- Sync all sheets at once, only the sheets you pin in `customIncludedSheets`, or a single sheet by name.
+- Skip rows you don't want shipped: prefix the key with `//` for comments, or put `_N/A` in a cell to leave that locale empty.
+- Supports spreadsheets with **more than 26 languages** (columns beyond `Z` are handled correctly).
+- Friendly error if you pass a sheet name that doesn't exist — the CLI lists the available titles.
+
+## Requirements
+
+- Node.js **>= 18** (uses the built-in `fetch`).
+- A Google Sheets API key with read access to the target spreadsheet (sharing must be at least "Anyone with the link · Viewer").
+
 ## Installation
 
 ```bash
@@ -48,6 +61,21 @@ Create i18nconfig.json at the root path.
 | **targetDir**            | Directory path where the parsed JSON files will be saved.                                                                                                               | required | -            |
 | **languages**            | Array of supported language codes. JSON files corresponding to each language code will be created in targetDir.                                                         | optional | ["ko", "en"] |
 | **customIncludedSheets** | Use this when you want to manage only specific sheets in a large spreadsheet.                                                                                           | optional | All sheets   |
+
+### Sheet format
+
+Each sheet (tab) follows the same layout:
+
+| Column | Content |
+| ------ | ------- |
+| **A** | The translation key in dot-notation (e.g. `auth.login.title`). Nested objects are built from the dots. |
+| **B, C, D, …** | One column per language, in the **same order** as the `languages` array in your config. |
+
+Special markers:
+
+- **Row starts with `//`** → treated as a comment, skipped entirely.
+- **Cell value is `_N/A`** → that locale stays empty for that key (the other locales still get populated).
+- If a key appears more than once, the **earlier row wins** (later duplicates are ignored).
 
 ### Execution
 
@@ -132,6 +160,19 @@ Resolved an issue where updating sheet values in bulk through the `i18n` command
 
 # 한국어
 
+## 주요 기능
+
+- 로케일별로 JSON 파일을 분리 생성. 키는 점(`.`) 표기로 중첩 객체를 구성합니다 (예: `auth.login.title`).
+- 전체 시트 / `customIncludedSheets`로 지정한 시트만 / 특정 시트 하나만 동기화 가능.
+- 배포에서 빼고 싶은 행은 키 앞에 `//`로 주석 처리, 특정 로케일만 비워두고 싶으면 셀에 `_N/A` 입력.
+- **27개 이상의 언어** (스프레드시트 컬럼 Z 너머) 지원.
+- 존재하지 않는 시트 이름을 인자로 주면 CLI가 사용 가능한 시트 목록과 함께 친절한 에러 메시지를 보여줍니다.
+
+## 요구 사항
+
+- Node.js **18 이상** (빌트인 `fetch` 사용).
+- 대상 스프레드시트에 대한 읽기 권한이 있는 Google Sheets API 키 (공유 권한이 최소 "링크가 있는 모든 사용자 · 뷰어"여야 합니다).
+
 ## 설치
 
 ```bash
@@ -168,6 +209,21 @@ yarn add @actionpower/i18n-spreadsheet-to-json --dev
 | **targetDir**            | 파싱된 JSON 파일이 저장될 디렉토리 경로입니다.                                                                                                                         | required  | -            |
 | **languages**            | 지원하는 언어 코드의 배열입니다. 각 언어 코드에 해당하는 JSON 파일이 targetDir에 생성됩니다.                                                                           | optional  | ["ko", "en"] |
 | **customIncludedSheets** | 대규모 스프레드시트에서 특정 시트들만 관리하고 싶을 때 사용하세요.                                                                                                     | optional  | 전체 시트    |
+
+### 시트 형식
+
+각 시트(탭)는 동일한 레이아웃을 따릅니다:
+
+| 컬럼 | 내용 |
+| ---- | ---- |
+| **A** | 점(`.`) 표기 번역 키 (예: `auth.login.title`). 점을 따라 중첩 객체가 만들어집니다. |
+| **B, C, D, …** | 언어별로 한 컬럼. 설정의 `languages` 배열과 **동일한 순서**여야 합니다. |
+
+특수 마커:
+
+- **키가 `//`로 시작** → 주석 처리 행으로 간주, 전체 스킵.
+- **셀 값이 `_N/A`** → 해당 키의 그 로케일만 비워둠 (다른 로케일은 정상 채워짐).
+- 같은 키가 여러 번 등장하면 **먼저 나온 행이 우선** (이후 중복은 무시).
 
 ### 실행
 
@@ -249,3 +305,7 @@ yarn i18n [sheetName]
 <b>[2024/10/14] version 0.0.34</b>
 
 `i18n` 명령어를 통해 시트 값을 일괄 업데이트할 때 Google Sheets에서 두 개의 언어만 정상적으로 반영되는 문제를 해결했습니다. 이전에는 세 개 이상의 언어를 업데이트할 경우 추가 언어가 빈 값으로 표시되는 버그가 있었습니다. 이 버그가 수정되어 지정한 모든 언어가 올바르게 업데이트됩니다.
+
+# License
+
+MIT — see [`package.json`](./package.json).
