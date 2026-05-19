@@ -3,7 +3,6 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "allowSyntheticDefaultImports": true,
     "lib": ["es2022"],
     "declaration": true,
     "outDir": "dist",
@@ -11,14 +10,7 @@
     "strict": true,
     "esModuleInterop": true,
     "types": ["node"],
-    "resolveJsonModule": true,
-    "jsx": "react",
-    "allowJs": true,
-    "checkJs": false
-  },
-  "ts-node": {
-    "esm": true,
-    "experimentalSpecifierResolution": "node"
+    "resolveJsonModule": true
   },
   "include": ["src/**/*.mts", "src/**/*.ts"],
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.mts"]
